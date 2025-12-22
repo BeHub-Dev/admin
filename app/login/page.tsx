@@ -48,7 +48,7 @@ export default function LoginPage() {
             {/* Login button */}
             <Button
               type="submit"
-              className="w-full bg-primary text-black hover:bg-primary/70"
+              className="w-full bg-primary text-white hover:bg-primary/70"
             >
               Login
             </Button>
