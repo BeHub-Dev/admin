@@ -35,9 +35,9 @@ export default function LoginPage() {
       localStorage.setItem("user", JSON.stringify(user));
 
       // Optional admin check
-      //if (user.role !== "admin") {
-        //throw new Error("Unauthorized access");
-      //}
+      if (user.role !== "admin") {
+        throw new Error("Unauthorized access");
+      }
 
       // Redirect to admin dashboard
       router.push("/dashboard");
