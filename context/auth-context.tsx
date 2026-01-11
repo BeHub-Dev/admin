@@ -2,16 +2,18 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-type User = {
-  id: string;
+/* ================= TYPES ================= */
+
+export type User = {
+  _id: string;
   email: string;
   fullName: string;
-  role: string;
+  role: "admin" | "provider" | "user";
   isActive: boolean;
   profilePicture?: string;
 };
 
-type AuthContextType = {
+export type AuthContextType = {
   user: User | null;
   accessToken: string | null;
   isAuthenticated: boolean;
@@ -20,7 +22,11 @@ type AuthContextType = {
   logout: () => void;
 };
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+/* ================= CONTEXT ================= */
+
+const AuthContext = createContext<AuthContextType | null>(null);
+
+/* ================= PROVIDER ================= */
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -42,7 +48,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = (user: User, accessToken: string) => {
     setUser(user);
     setAccessToken(accessToken);
-
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("accessToken", accessToken);
   };
@@ -50,9 +55,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     setAccessToken(null);
-
     localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
   };
 
   return (
@@ -71,12 +75,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
+/* ================= HOOK ================= */
 
+export function useAuth(): AuthContextType {
+  const context = useContext(AuthContext);
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
-
   return context;
 }
