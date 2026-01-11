@@ -7,9 +7,11 @@ import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/context/auth-context";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,10 +33,9 @@ export default function LoginPage() {
       const { user, passwordToken } = res.data.data;
 
       // Save auth data
-      localStorage.setItem("token", passwordToken);
-      localStorage.setItem("user", JSON.stringify(user));
+      login(user, passwordToken);
 
-      // Optional admin check
+      //admin check
       if (user.role !== "admin") {
         throw new Error("Unauthorized access");
       }

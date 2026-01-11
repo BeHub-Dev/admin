@@ -13,10 +13,10 @@ type User = {
 
 type AuthContextType = {
   user: User | null;
-  token: string | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (user: User, token: string) => void;
+  login: (user: User, accessToken: string) => void;
   logout: () => void;
 };
 
@@ -24,32 +24,32 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
-    const storedToken = localStorage.getItem("token");
+    const storedToken = localStorage.getItem("accessToken");
 
     if (storedUser && storedToken) {
       setUser(JSON.parse(storedUser));
-      setToken(storedToken);
+      setAccessToken(storedToken);
     }
 
     setIsLoading(false);
   }, []);
 
-  const login = (user: User, token: string) => {
+  const login = (user: User, accessToken: string) => {
     setUser(user);
-    setToken(token);
+    setAccessToken(accessToken);
 
     localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("token", token);
+    localStorage.setItem("accessToken", accessToken);
   };
 
   const logout = () => {
     setUser(null);
-    setToken(null);
+    setAccessToken(null);
 
     localStorage.removeItem("user");
     localStorage.removeItem("token");
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
-        token,
+        accessToken,
         isAuthenticated: !!user,
         isLoading,
         login,
