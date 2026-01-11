@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/axios";
 import { useAuth } from "@/context/auth-context";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 type ServiceType = {
@@ -14,31 +13,44 @@ type ServiceType = {
   icon: string;
   color: string;
   isActive: boolean;
+  slug: string;
 };
 
 export default function DashboardPage() {
+  // Auth & router
   const router = useRouter();
   const { user, accessToken, isLoading, logout } = useAuth();
 
+  // Service list state
   const [serviceTypes, setServiceTypes] = useState<ServiceType[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [error, setError] = useState("");
 
-  //  Protect route: redirect if not logged in or not admin
+  // Create form state
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    icon: "",
+    isActive: true,
+    sortOrder: 1,
+  });
+
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [createSuccess, setCreateSuccess] = useState("");
+
+  // Protect route
   useEffect(() => {
     if (!isLoading && (!user || user.role !== "admin")) {
       router.push("/login");
     }
   }, [user, isLoading, router]);
 
-  //  Fetch service types
+  // 📡 Fetch service types
   useEffect(() => {
     if (!accessToken) return;
 
     const fetchServiceTypes = async () => {
-      setLoadingServices(true);
-      setError("");
-
       try {
         const res = await api.get("/admin/service-types", {
           headers: {
@@ -60,12 +72,47 @@ export default function DashboardPage() {
     fetchServiceTypes();
   }, [accessToken]);
 
-  // Show loading while auth state is restoring
-  if (isLoading || !user) return <p className="p-8">Loading...</p>;
+  // ➕ Create service type
+  const handleCreateServiceType = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    setCreateError("");
+    setCreateSuccess("");
+
+    try {
+      const res = await api.post("/admin/service-types", form, {
+        headers: {
+          Authorization: "Bearer password_auth",
+          "X-User-Token": accessToken,
+        },
+      });
+
+      setServiceTypes((prev) => [res.data.data.serviceType, ...prev]);
+
+      setForm({
+        name: "",
+        description: "",
+        icon: "",
+        isActive: true,
+        sortOrder: 1,
+      });
+
+      setCreateSuccess("Service type created successfully");
+    } catch (err: any) {
+      setCreateError(
+        err.response?.data?.message || "Failed to create service type"
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  if (isLoading || !user) {
+    return <p className="p-8">Loading...</p>;
+  }
 
   return (
     <div className="p-8 space-y-6">
-      {/* Welcome & logout */}
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Welcome, {user.fullName}</h1>
         <Button
@@ -79,38 +126,42 @@ export default function DashboardPage() {
         </Button>
       </div>
 
-      {/* Service types */}
-      <section>
-        <h2 className="text-2xl font-semibold mb-4">Service Types</h2>
+      {/* Create Service */}
+      <section className="border rounded-lg p-6 space-y-4">
+        <h2 className="text-xl font-semibold">Create Service Type</h2>
 
-        {loadingServices && <p>Loading service types...</p>}
-        {error && <p className="text-red-500">{error}</p>}
+        {createError && <p className="text-red-500">{createError}</p>}
+        {createSuccess && <p className="text-green-600">{createSuccess}</p>}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {serviceTypes.map((service) => (
-            <Card key={service._id} className="border">
-              <CardHeader>
-                <CardTitle>{service.name}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p>{service.description}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <span
-                    className="w-4 h-4 rounded-full"
-                    style={{ backgroundColor: service.color }}
-                  ></span>
-                  <span
-                    className={
-                      service.isActive ? "text-green-600" : "text-red-600"
-                    }
-                  >
-                    {service.isActive ? "Active" : "Inactive"}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <form onSubmit={handleCreateServiceType} className="space-y-4">
+          <input
+            className="w-full border px-3 py-2 rounded"
+            placeholder="Name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+
+          <textarea
+            className="w-full border px-3 py-2 rounded"
+            placeholder="Description"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            required
+          />
+
+          <input
+            className="w-full border px-3 py-2 rounded"
+            placeholder="Icon"
+            value={form.icon}
+            onChange={(e) => setForm({ ...form, icon: e.target.value })}
+            required
+          />
+
+          <Button type="submit" disabled={creating}>
+            {creating ? "Creating..." : "Create Service Type"}
+          </Button>
+        </form>
       </section>
     </div>
   );
