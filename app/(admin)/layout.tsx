@@ -48,23 +48,23 @@ export default function AdminLayout({
       {/* BODY */}
       <div className="flex flex-1">
         {/* SIDENAV */}
-        <aside className="w-64 bg-white border-r border-gray-200">
+        <aside className="w-64 bg-white border-r border-gray-200 font-semibold text-black">
           <nav className="p-4 space-y-1">
             <Link
               href="/dashboard"
-              className="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100"
+              className="block px-3 py-2 rounded-md hover:bg-gray-100"
             >
               Dashboard
             </Link>
             <Link
               href="/service-types"
-              className="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100"
+              className="block px-3 py-2 rounded-md hover:bg-gray-100"
             >
               Service Types
             </Link>
             <Link
               href="/profile"
-              className="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100"
+              className="block px-3 py-2 rounded-md hover:bg-gray-100"
             >
               Profile
             </Link>
