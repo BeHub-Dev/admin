@@ -16,6 +16,7 @@ type ServiceType = {
   color: string;
   isActive: boolean;
   slug: string;
+  sortOrder: number;
 };
 
 export default function ServiceTypesPage() {
@@ -27,6 +28,10 @@ export default function ServiceTypesPage() {
   const [serviceTypes, setServiceTypes] = useState<ServiceType[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [error, setError] = useState("");
+
+  //sort service types
+  const sortedServiceTypes = [...serviceTypes].reverse();
+
 
   // Create form state
   const [form, setForm] = useState({
@@ -147,106 +152,76 @@ export default function ServiceTypesPage() {
 
   return (
     <div className="p-8 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Welcome, {user.fullName}</h1>
-        <Button
-          className="bg-red-500 hover:bg-red-600 text-white"
-          onClick={() => {
-            logout();
-            router.push("/login");
-          }}
-        >
-          Logout
-        </Button>
-      </div>
-
-      {/* Create Service */}
-      <section className="border rounded-lg p-6 space-y-4">
-        <h2 className="text-xl font-semibold">Create Service Type</h2>
-
-        {createError && <p className="text-red-500">{createError}</p>}
-        {createSuccess && <p className="text-green-600">{createSuccess}</p>}
-
-        <form onSubmit={handleCreateServiceType} className="space-y-4">
-          <input
-            className="w-full border px-3 py-2 rounded"
-            placeholder="Name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            required
-          />
-
-          <textarea
-            className="w-full border px-3 py-2 rounded"
-            placeholder="Description"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            required
-          />
-
+      {/* Service Types */}
+      <section className="bg-white rounded-lg border border-gray-200">
+        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+          <h2 className="text-lg font-semibold text-gray-800">Service Types</h2>
           <Button type="submit" disabled={creating}>
             {creating ? "Creating..." : "Create Service Type"}
           </Button>
-        </form>
-      </section>
 
-      {/* Service Types */}
-      <section>
-        <h2 className="text-2xl font-semibold mb-4">Service Types</h2>
+          {/* delete response message can appear here later */}
+        </div>
 
-        {deleteMessage && (
-          <span className="text-sm text-green-600">{deleteMessage}</span>
-        )}
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-gray-500">
+                <th className="px-6 py-3 font-medium">Name</th>
+                <th className="px-6 py-3 font-medium">Description</th>
+                <th className="px-6 py-3 font-medium">Icon</th>
+                <th className="px-6 py-3 font-medium">Status</th>
+                <th className="px-6 py-3 font-medium">Sort Order</th>
+              </tr>
+            </thead>
 
-        {loadingServices && <p>Loading service types...</p>}
-        {error && <p className="text-red-500">{error}</p>}
+            <tbody>
+              {sortedServiceTypes.map((service) => (
+                <tr
+                  key={service._id}
+                  onClick={() => router.push(`/service-types/${service._id}`)}
+                  className="cursor-pointer hover:bg-gray-50 border-b border-gray-200"
+                >
+                  {/* Name */}
+                  <td className="px-6 py-4 font-medium text-gray-800">
+                    {service.name}
+                  </td>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {serviceTypes.map((service) => {
-            const displayName =
-              service.slug === "hairstyle" ? "Hairstyling" : service.name;
+                  {/* Description (truncate) */}
+                  <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
+                    {service.description}
+                  </td>
 
-            return (
-              <Card key={service._id}>
-                <CardHeader className="flex items-center gap-2">
-                  {/* Icon */}
-                  {service.icon === "scissors-icon" && (
-                    <ScissorsIcon className="w-6 h-6 text-gray-700" />
-                  )}
-                  <CardTitle>{displayName}</CardTitle>
-                </CardHeader>
+                  {/* Icon string */}
+                  <td className="px-6 py-4 text-gray-600">{service.icon}</td>
 
-                <CardContent>
-                  <p>{service.description}</p>
-                  <div className="mt-3 flex items-center justify-between">
-                    {/* Status */}
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-4 h-4 rounded-full"
-                        style={{ backgroundColor: service.color }}
-                      />
-                      <span
-                        className={
-                          service.isActive ? "text-green-600" : "text-red-600"
-                        }
-                      >
-                        {service.isActive ? "Active" : "Inactive"}
+                  {/* Status */}
+                  <td className="px-6 py-4">
+                    {service.isActive ? (
+                      <span className="inline-flex items-center gap-2 text-[#6366F1] font-medium">
+                        <span className="w-2 h-2 rounded-full bg-[#6366F1]" />
+                        Active
                       </span>
-                    </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-2 text-gray-400">
+                        <span className="w-2 h-2 rounded-full bg-gray-400" />
+                        Inactive
+                      </span>
+                    )}
+                  </td>
 
-                    {/* Delete button */}
-                    <button
-                      onClick={() => handleDeleteServiceType(service._id)}
-                      className="text-sm text-red-600 hover:text-red-800 font-medium"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                  {/* Sort Order */}
+                  <td className="px-6 py-4 text-gray-600">
+                    {service.sortOrder}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {sortedServiceTypes.length === 0 && (
+            <p className="p-6 text-gray-500">No service types found.</p>
+          )}
         </div>
       </section>
     </div>
