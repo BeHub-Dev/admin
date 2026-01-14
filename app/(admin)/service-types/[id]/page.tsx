@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/axios";
 import { useAuth } from "@/context/auth-context";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 type ServiceTypeDetails = {
@@ -25,9 +25,8 @@ type ServiceTypeDetails = {
   };
 };
 
-
 export default function ServiceTypeDetailsPage() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { accessToken } = useAuth();
 
@@ -49,7 +48,9 @@ export default function ServiceTypeDetailsPage() {
 
         setService(res.data.data.serviceType);
       } catch (err: any) {
-        setError(err.response?.data?.message || "Failed to load service type");
+        setError(
+          err.response?.data?.message || "Failed to load service details"
+        );
       } finally {
         setLoading(false);
       }
@@ -63,74 +64,80 @@ export default function ServiceTypeDetailsPage() {
   if (!service) return null;
 
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Service Type Details</CardTitle>
+    <div className="flex justify-center">
+      <Card className="relative w-full max-w-xl bg-white rounded-3xl shadow-xl px-8 pt-10 pb-8">
+        {/* STATUS */}
+        <div className="flex justify-center mb3">
+          <span
+            className={`px-4 py-1 rounded-full text-sm font-medium ${
+              service.isActive
+                ? "bg-green-100 text-green-700"
+                : "bg-gray-100 text-gray-500"
+            }`}
+          >
+            {service.isActive ? "Active" : "Inactive"}
+          </span>
+        </div>
 
-          {/* 🔧 Edit button (UI only) */}
-          <Button variant="outline">Edit Service Type</Button>
-        </CardHeader>
+        {/* HEADER */}
+        <div className="text-center mb-4">
+          <h1 className="text-2xl font-semibold text-gray-900">
+            {service.name}
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">ID: {service._id}</p>
+        </div>
 
-        <CardContent className="space-y-4">
-          <Detail label="ID" value={service._id} />
-          <Detail label="Name" value={service.name} />
-          <Detail label="Description" value={service.description} />
-          <Detail label="Icon" value={service.icon} />
-          <Detail label="Slug" value={service.slug} />
-          <Detail label="Sort Order" value={service.sortOrder} />
-
-          {/* Status */}
-          <div className="flex items-center gap-3">
-            <span className="font-medium text-gray-600">Status</span>
-            <div
-              className={`w-10 h-5 rounded-full relative ${
-                service.isActive ? "bg-[#6366F1]" : "bg-gray-300"
-              }`}
-            >
-              <div
-                className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition ${
-                  service.isActive ? "right-0.5" : "left-0.5"
-                }`}
-              />
-            </div>
-            <span
-              className={`text-sm ${
-                service.isActive ? "text-[#6366F1]" : "text-gray-500"
-              }`}
-            >
-              {service.isActive ? "Active" : "Inactive"}
-            </span>
-          </div>
-
-          {/* Created By */}
-          <div className="border rounded-md p-4">
-            <p className="font-semibold mb-2">Created By</p>
-            <Detail label="ID" value={service.createdBy._id} />
-            <Detail label="Email" value={service.createdBy.email} />
-            <Detail label="Full Name" value={service.createdBy.fullName} />
-          </div>
-
-          <Detail
+        {/* INFO GRID */}
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <InfoCard label="Description" value={service.description} />
+          <InfoCard label="Icon" value={service.icon} />
+          <InfoCard label="Slug" value={service.slug} />
+          <InfoCard label="Sort Order" value={service.sortOrder} />
+          <InfoCard
             label="Created At"
             value={new Date(service.createdAt).toLocaleString()}
           />
-          <Detail
+          <InfoCard
             label="Updated At"
             value={new Date(service.updatedAt).toLocaleString()}
           />
-        </CardContent>
+
+          {/* CREATED BY */}
+          <div className="col-span-2">
+            <div className="border rounded-xl p-4 bg-gray-50">
+              <p className="text-sm text-gray-500 mb-2">Created By</p>
+              <div className="space-y-1 text-sm">
+                <p>
+                  <strong>ID:</strong> {service.createdBy._id}
+                </p>
+                <p>
+                  <strong>Name:</strong> {service.createdBy.fullName}
+                </p>
+                <p>
+                  <strong>Email:</strong> {service.createdBy.email}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA */}
+        <Button
+          onClick={() => router.push(`/service-types/${service._id}/edit`)}
+          className="w-full bg-[#FFB320] text-white hover:opacity-90 rounded-xl py-3 text-sm font-medium"
+        >
+          Edit Service Type
+        </Button>
       </Card>
     </div>
   );
 }
 
-/* Reusable field row */
-function Detail({ label, value }: { label: string; value: any }) {
+function InfoCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="flex justify-between gap-4">
-      <span className="font-medium text-gray-600">{label}</span>
-      <span className="text-gray-800 break-all">{value}</span>
+    <div className="border rounded-xl p-4 bg-gray-50">
+      <p className="text-sm text-gray-500 mb-1">{label}</p>
+      <p className="text-sm font-medium text-gray-900 wrap-break-words">{value}</p>
     </div>
   );
 }
