@@ -6,7 +6,9 @@ import { api } from "@/lib/axios";
 import { useAuth } from "@/context/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ScissorsIcon } from "@heroicons/react/24/solid";
+import Image from "next/image";
+
+
 
 type ServiceType = {
   _id: string;
@@ -31,7 +33,6 @@ export default function ServiceTypesPage() {
 
   //sort service types
   const sortedServiceTypes = [...serviceTypes].reverse();
-
 
   // Create form state
   const [form, setForm] = useState({
@@ -149,81 +150,82 @@ export default function ServiceTypesPage() {
     }
   };
 
-
   return (
-    <div className="p-8 space-y-6">
-      {/* Service Types */}
-      <section className="bg-white rounded-lg border border-gray-200">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-800">Service Types</h2>
-          <Button type="submit" disabled={creating}>
-            {creating ? "Creating..." : "Create Service Type"}
-          </Button>
+    <div>
+      {/* Header */}
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-semibold">Service Types</h2>
 
-          {/* delete response message can appear here later */}
+        <div className="flex items-center gap-3">
+          {/* Search bar */}
+          <div className="relative w-72">
+            <input
+              type="text"
+              placeholder="Search service types"
+              disabled
+              className="
+          w-full pl-4 pr-10 py-2
+          rounded-full
+          border border-gray-300
+          bg-white
+          text-sm
+          text-gray-600
+          cursor-not-allowed
+        "
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <Image
+                src="/icons/search.png"
+                alt="Search"
+                width={18}
+                height={18}
+              />
+            </span>
+          </div>
+
+          {/* Create button */}
+          <button
+            onClick={() => router.push("/service-types/create")}
+          >
+            <Image
+              src="/icons/plus.png"
+              alt="Create"
+              width={40}
+              height={40}
+            />
+          </button>
         </div>
+      </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-gray-500">
-                <th className="px-6 py-3 font-medium">Name</th>
-                <th className="px-6 py-3 font-medium">Description</th>
-                <th className="px-6 py-3 font-medium">Icon</th>
-                <th className="px-6 py-3 font-medium">Status</th>
-                <th className="px-6 py-3 font-medium">Sort Order</th>
-              </tr>
-            </thead>
+      {/* Cards */}
 
-            <tbody>
-              {sortedServiceTypes.map((service) => (
-                <tr
-                  key={service._id}
-                  onClick={() => router.push(`/service-types/${service._id}`)}
-                  className="cursor-pointer hover:bg-gray-50 border-b border-gray-200"
-                >
-                  {/* Name */}
-                  <td className="px-6 py-4 font-medium text-gray-800">
-                    {service.name}
-                  </td>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {sortedServiceTypes.map((service) => (
+          <div
+            key={service._id}
+            onClick={() => router.push(`/service-types/${service._id}`)}
+            className="bg-white border rounded-xl p-5 cursor-pointer hover:shadow-md transition"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-lg">{service.name}</h3>
 
-                  {/* Description (truncate) */}
-                  <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
-                    {service.description}
-                  </td>
+              <span
+                className={`text-xs px-2 py-1 rounded-full border ${
+                  service.isActive
+                    ? "bg-green-100 text-green-700 border-green-300"
+                    : "bg-gray-100 text-gray-500 border-gray-300"
+                }`}
+              >
+                {service.isActive ? "Active" : "Inactive"}
+              </span>
+            </div>
 
-                  {/* Icon string */}
-                  <td className="px-6 py-4 text-gray-600">{service.icon}</td>
-
-                  {/* Status */}
-                  <td className="px-6 py-4">
-                    {service.isActive ? (
-                      <span className="inline-flex items-center gap-2 text-[#6366F1] font-medium">
-                        <span className="w-2 h-2 rounded-full bg-[#6366F1]" />
-                        Active
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-2 text-gray-400">
-                        <span className="w-2 h-2 rounded-full bg-gray-400" />
-                        Inactive
-                      </span>
-                    )}
-                  </td>
-
-                  {/* Sort Order */}
-                  <td className="px-6 py-4 text-gray-600">
-                    {service.sortOrder}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {sortedServiceTypes.length === 0 && (
-            <p className="p-6 text-gray-500">No service types found.</p>
-          )}
-        </div>
-      </section>
+            <p className="text-sm text-gray-600 mb-4 line-clamp-3">
+              {service.description}
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
