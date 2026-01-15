@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import AuthWrapper from "@/components/ui/AuthWrapper";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Behub Admin Dashboard",
@@ -21,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} $ antialiased`}
+        className={`font-sans ${GeistSans.variable} antialiased`}
       >
         <AuthWrapper>{children}</AuthWrapper>
       </body>
