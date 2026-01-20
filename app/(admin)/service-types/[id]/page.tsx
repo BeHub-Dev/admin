@@ -65,7 +65,7 @@ export default function ServiceTypeDetailsPage() {
 
   return (
     <div className="flex justify-center">
-      <Card className="relative w-full max-w-xl bg-white rounded-3xl shadow-xl px-8 pt-10 pb-8">
+      <Card className="relative w-full max-w-xl bg-white rounded-3xl px-8 pt-10 pb-8">
         {/* STATUS */}
         <div className="flex justify-center mb3">
           <span
@@ -124,12 +124,13 @@ export default function ServiceTypeDetailsPage() {
         {/* CTA */}
         <Button
           onClick={() => router.push(`/service-types/${service._id}/edit`)}
-          className="w-full bg-[#FFB320] text-white hover:opacity-90 rounded-xl py-3 text-sm font-medium"
+          className="w-full bg-[#FFB320] text-white hover:opacity-90 rounded-xl py-3 text-sm font-medium cursor-pointer"
         >
           Edit Service Type
         </Button>
       </Card>
     </div>
+    
   );
 }
 
