@@ -72,23 +72,23 @@ export default function AdminLayout({
       {/* DARK OVERLAY */}
       {isMobileNavOpen && (
         <div
-          className="fixed inset-0 bg-black/80 z-40 sm:hidden"
+          className="fixed inset-0 bg-black/80 z-40 md:hidden"
           onClick={() => setIsMobileNavOpen(false)}
         />
       )}
       {/* SIDENAV */}
       <aside
         className={`
-    fixed sm:static
+    fixed md:static
     top-0 left-0 z-50
-    h-full sm:h-auto
+    h-full md:h-auto
     w-64
     bg-gray-50 border-r border-gray
     py-6
     transform
     transition-transform
     duration-300
-    ${isMobileNavOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"}
+    ${isMobileNavOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
   `}
       >
         {/* Logo */}
@@ -132,7 +132,7 @@ export default function AdminLayout({
         <header className="h-16 bg-gray-50 border-b border-gray-200 px-6 flex items-center justify-between">
           <button
             onClick={() => setIsMobileNavOpen(true)}
-            className="sm:hidden p-2 cursor-pointer"
+            className="md:hidden p-2 cursor-pointer"
           >
             <Image
               src="/icons/hamburger.png"
