@@ -68,7 +68,7 @@ export default function AdminLayout({
   if (isLoading || !user) return <p className="p-6">Loading...</p>;
 
   return (
-    <div className="min-h-screen flex bg-[#FFFBF2] relative">
+    <div className="min-h-screen flex bg-gray-50 relative">
       {/* DARK OVERLAY */}
       {isMobileNavOpen && (
         <div
@@ -104,7 +104,7 @@ export default function AdminLayout({
         </div>
 
         {/* Nav */}
-        <nav className="space-y-2 px-4">
+        <nav className="space-y-2 px-4 py-4">
           <NavItem
             href="/dashboard"
             label="Dashboard"
