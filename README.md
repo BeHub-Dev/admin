@@ -46,30 +46,60 @@ This is a comprehensive service management admin panel built with [Next.js](http
 ## Project Structure
 
 app/
-├── service-types/ # Service Types pages
-│ ├── [id]/ # Service Type details & categories
-│ │ ├── categories/ # Categories within service type
-│ │ │ ├── [categoryId]/ # Category details & styles
-│ │ │ │ ├── styles/ # Styles within category
-│ │ │ │ │ ├── [stylesId]/ # Style details & options
-│ │ │ │ │ │ ├── options/ # Options within style
-│ │ │ │ │ │ │ └── [optionId]/ # Option details
-│ │ │ │ │ │ ├── edit/ # Edit style
-│ │ │ │ │ │ └── page.tsx # Style details
-│ │ │ │ │ ├── create/ # Create style
-│ │ │ │ │ └── page.tsx # Styles list
-│ │ │ │ ├── edit/ # Edit category
-│ │ │ │ └── page.tsx # Category details
-│ │ │ ├── create/ # Create category
-│ │ │ └── page.tsx # Categories list
-│ │ └── page.tsx # Service type details
-│ ├── create/ # Create service type
-│ └── page.tsx # Service types list
-├── api/ # API routes
-├── components/ # Reusable components
-├── context/ # React context providers
-├── lib/ # Utility libraries
-└── styles/ # Global styles
+├── (auth)/                     # Authentication routes
+│   └── login/                  # Login feature
+│       └── page.tsx            # Login page and form
+│
+├── (admin)/                    # Protected admin routes
+│   ├── dashboard/              # Admin dashboard
+│   │   └── page.tsx            # Dashboard overview page
+│   │
+│   ├── service-types/          # Service type management
+│   │   ├── [id]/               # Specific service type
+│   │   │   ├── categories/     # Category management
+│   │   │   │   ├── [categoryId]/   # Specific category
+│   │   │   │   │   ├── styles/      # Style management
+│   │   │   │   │   │   ├── [styleId]/   # Specific style
+│   │   │   │   │   │   │   ├── options/     # Style options
+│   │   │   │   │   │   │   │   └── [optionId]/  # Specific option
+│   │   │   │   │   │   │   ├── edit/        # Edit style page
+│   │   │   │   │   │   │   └── page.tsx     # Style details page
+│   │   │   │   │   │   ├── create/          # Create new style
+│   │   │   │   │   │   └── page.tsx         # Styles list page
+│   │   │   │   │   ├── edit/                # Edit category page
+│   │   │   │   │   └── page.tsx             # Category details page
+│   │   │   │   ├── create/                  # Create new category
+│   │   │   │   └── page.tsx                 # Categories list page
+│   │   │   └── page.tsx                     # Service type details page
+│   │   ├── create/                          # Create new service type
+│   │   └── page.tsx                         # Service types list page
+│   │
+│   ├── profile/                  # User profile management
+│   │   └── page.tsx              # Profile settings page
+│   │
+│   └── layout.tsx                # Admin layout wrapper
+│
+├── api/                          # API route handlers
+├── components/                   # Reusable UI components
+├── context/                      # React context providers
+├── lib/                          # Shared utilities and helpers
+└── styles/                       # Global styles
+
+
+## Environment Variables
+
+Create a `.env.local` file in the root directory with the following variables:
+
+```env
+# API Configuration
+NEXT_PUBLIC_API_BASE_URL=https://behub-469408.uc.r.appspot.com/api/v1
+
+# Authentication (if needed)
+# NEXT_PUBLIC_AUTH_SECRET=your-auth-secret
+# NEXT_PUBLIC_TOKEN_KEY=your-token-key
+
+# Image Configuration (if using Next.js Image optimization)
+# NEXT_PUBLIC_IMAGE_DOMAIN=storage.googleapis.com
 
 ## Technical Features
 
