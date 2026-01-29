@@ -7,11 +7,12 @@ import { useAuth } from "@/context/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-type CategoryForm = {
+type ServiceTypeForm = {
   _id: string;
   name: string;
   description: string;
   icon: string;
+  slug: string;
   sortOrder: number;
   isActive: boolean;
 };
@@ -28,6 +29,7 @@ type TextareaProps = {
   value: string;
   onChange: (value: string) => void;
 };
+
 
 function Input({ label, value, onChange, type = "text" }: InputProps) {
   return (
@@ -56,43 +58,44 @@ function Textarea({ label, value, onChange }: TextareaProps) {
   );
 }
 
-export default function EditCategoryPage() {
+export default function EditServiceTypePage() {
   const { id } = useParams();
   const router = useRouter();
   const { accessToken } = useAuth();
 
-  const [form, setForm] = useState<CategoryForm | null>(null);
+  const [form, setForm] = useState<ServiceTypeForm | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
+  const [isActive, setIsActive] = useState<boolean>(true);
   useEffect(() => {
     if (!accessToken) return;
 
-    const fetchCategory = async () => {
+    const fetchService = async () => {
       try {
-        const res = await api.get(`/admin/service-categories/${id}`, {
+        const res = await api.get(`/admin/service-types/${id}`, {
           headers: {
             Authorization: "Bearer password_auth",
             "X-User-Token": accessToken,
           },
         });
 
-        const c = res.data.data.category;
+        const s = res.data.data.serviceType;
 
         setForm({
-          _id: c._id,
-          name: c.name,
-          description: c.description,
-          icon: c.icon,
-          sortOrder: c.sortOrder,
-          isActive: c.isActive,
+          _id: s._id,
+          name: s.name,
+          description: s.description,
+          icon: s.icon,
+          slug: s.slug,
+          sortOrder: s.sortOrder,
+          isActive: s.isActive,
         });
       } catch {
-        setError("Failed to load category");
+        setError("Failed to load service type");
       }
     };
 
-    fetchCategory();
+    fetchService();
   }, [id, accessToken]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -103,7 +106,7 @@ export default function EditCategoryPage() {
       setSaving(true);
 
       await api.put(
-        `/admin/service-categories/${id}`,
+        `/admin/service-types/${id}`,
         {
           name: form.name,
           description: form.description,
@@ -119,9 +122,10 @@ export default function EditCategoryPage() {
         }
       );
 
-      router.push(`/categories/${id}`);
+      //  Redirect back to details page
+      router.push(`/service-types/${id}`);
     } catch {
-      setError("Failed to update category");
+      setError("Failed to update service type");
     } finally {
       setSaving(false);
     }
@@ -133,7 +137,7 @@ export default function EditCategoryPage() {
     <div className="p-8 max-w-3xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>Edit Category</CardTitle>
+          <CardTitle>Edit Service Type</CardTitle>
         </CardHeader>
 
         <CardContent>
@@ -166,21 +170,24 @@ export default function EditCategoryPage() {
             />
 
             {/* ACTIVITY TOGGLE */}
-            <div className="border rounded-xl px-4 py-3 flex items-center justify-between">
+            <div className="border rounded-xl px-4 py-3 mb-4 flex items-center justify-between">
               <span className="text-sm font-medium text-gray-700">
-                Activity
+                Activity Status
+                <p className="opacity-70">Is this Style currently active?</p>
               </span>
 
               <button
                 type="button"
-                onClick={() => setForm({ ...form, isActive: !form.isActive })}
-                className={`relative w-12 h-6 rounded-full transition-colors duration-300
-                  ${form.isActive ? "bg-[#FFB320]" : "bg-gray-300"}`}
+                onClick={() => setIsActive((prev) => !prev)}
+                className={`relative w-12 h-6 rounded-full transition-colors duration-300 cursor-pointer
+      ${isActive ? "bg-[#FFB320]" : "bg-gray-300"}
+    `}
               >
                 <span
                   className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white
-                    transition-transform duration-300
-                    ${form.isActive ? "translate-x-6" : "translate-x-0"}`}
+        transition-transform duration-300
+        ${isActive ? "translate-x-6" : "translate-x-0"}
+      `}
                 />
               </button>
             </div>

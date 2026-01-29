@@ -165,7 +165,7 @@ export default function AdminLayout({
                 logout();
                 router.push("/login");
               }}
-              className="text-sm font-medium text-[#FFB320] hover:underline"
+              className="text-sm font-semibold text-white bg-[#FFB320] p-2 rounded-sm cursor-pointer"
             >
               Logout
             </button>

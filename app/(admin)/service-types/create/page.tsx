@@ -129,7 +129,8 @@ export default function CreateServiceTypePage() {
             {/* ACTIVITY TOGGLE */}
             <div className="border rounded-xl px-4 py-3 flex items-center justify-between">
               <span className="text-sm font-medium text-gray-700">
-                Activity
+                Activity Status
+                <p className="opacity-70">Is this Style currently active?</p>
               </span>
 
               <button
