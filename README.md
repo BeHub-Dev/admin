@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Service Management Admin Panel
 
-## Getting Started
+This is a comprehensive service management admin panel built with [Next.js](https://nextjs.org). The application manages service types, categories, styles, and their associated options with full CRUD operations and image upload capabilities for the Behub Admin Dashboard.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### **Authentication & Authorization**
+- Admin role-based authentication
+- Protected routes for authorized users only
+- JWT token-based session management
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### **Service Types Management**
+- **List View**: Display all service types with search functionality (with debouncing)
+- **Details View**: View service type details
+- **Create**: Add new service types
+- **Edit**: Update existing service types
+- **Delete**: Remove service types with confirmation modal
+- **Status Toggle**: Activate/deactivate service types
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### **Categories Management**
+- **List View**: Display categories within a service type
+- **Details View**: View category details with associated styles
+- **Create**: Add new categories to service types
+- **Edit**: Update category information
+- **Delete**: Remove categories with confirmation
+- **Status Management**: Toggle category activity status
+- **Requirements**: License and special equipment requirements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### **Styles Management**
+- **List View**: Display styles within a category
+- **Details View**: View style details with images and options
+- **Create**: Add new styles with image upload
+- **Edit**: Update style information and manage images
+- **Delete**: Remove styles with confirmation
+- **Image Management**: Upload, view, and delete style images
+- **Options Grouping**: View style options grouped by type
 
-## Learn More
+### **Options Management**
+- **Grouped View**: Options displayed in categories (Length, Hair Type, Optional Services)
+- **Details View**: View option details
+- **Create**: Add new options to styles
+- **Edit**: Update option details
+- **Delete**: Remove options with confirmation
+- **Price Types**: Support for fixed prices and percentages
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+app/
+├── service-types/ # Service Types pages
+│ ├── [id]/ # Service Type details & categories
+│ │ ├── categories/ # Categories within service type
+│ │ │ ├── [categoryId]/ # Category details & styles
+│ │ │ │ ├── styles/ # Styles within category
+│ │ │ │ │ ├── [stylesId]/ # Style details & options
+│ │ │ │ │ │ ├── options/ # Options within style
+│ │ │ │ │ │ │ └── [optionId]/ # Option details
+│ │ │ │ │ │ ├── edit/ # Edit style
+│ │ │ │ │ │ └── page.tsx # Style details
+│ │ │ │ │ ├── create/ # Create style
+│ │ │ │ │ └── page.tsx # Styles list
+│ │ │ │ ├── edit/ # Edit category
+│ │ │ │ └── page.tsx # Category details
+│ │ │ ├── create/ # Create category
+│ │ │ └── page.tsx # Categories list
+│ │ └── page.tsx # Service type details
+│ ├── create/ # Create service type
+│ └── page.tsx # Service types list
+├── api/ # API routes
+├── components/ # Reusable components
+├── context/ # React context providers
+├── lib/ # Utility libraries
+└── styles/ # Global styles
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Technical Features
 
-## Deploy on Vercel
+### **Image Management**
+- **Upload**: Drag & drop or browse file upload for style images
+- **Multiple Upload**: Upload up to 10 images at once
+- **Image Preview**: Thumbnail preview of uploaded images
+- **Delete**: Remove individual images from styles
+- **Validation**: File type and size validation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### **API Integration**
+- **Authentication**: Bearer token with password_auth
+- **Endpoints**: Complete RESTful API integration
+- **Error Handling**: Comprehensive error handling with user feedback
+- **Loading States**: Skeleton loaders for better UX
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### **UI/UX Features**
+- **Responsive Design**: Mobile-first responsive layouts
+- **Search with Debouncing**: 300ms debounced search functionality
+- **Confirmation Modals**: Delete operations with confirmation
+- **Skeleton Loading**: Content loading placeholders
+- **Form Validation**: Client-side validation with error messages
+- **Toggle Switches**: Consistent toggle components for status management
+
+For support, please contact the development team or refer to the API documentation.
